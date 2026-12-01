@@ -69,7 +69,7 @@ EVAL_AGENT_CMD='claude -p' python3 evals/run_eval.py
 
 ## Что ещё в комплекте
 
-- `skills/1c-review/scripts/config_facts.py`: факты из выгрузки без MCP (режим совместимости, блокировки, БСП, карточка объекта, поиск по коду).
+- `skills/1c-review/scripts/config_facts.py`: факты из выгрузки без MCP (режим совместимости, блокировки, БСП, свойства расширения, карточка объекта, поиск по коду).
 - `hooks/`: SessionStart (роутер) и PreToolUse-защита (force-push в защищённые ветки, загрузка конфигурации в базу).
 - `agents/1c-reviewer.md`, `commands/` (`/1c-review`, `/1c-verify`, `/1c-facts`) для Claude Code.
 - `ci/`: шаблон GitLab CI для проекта на 1С; `.github/workflows/tests.yml`: CI самого плагина.

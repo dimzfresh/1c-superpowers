@@ -105,6 +105,9 @@ INTERESTING = {
     "RegisterRecords",
     "DataLockControlMode",
     "CompatibilityMode",
+    "ConfigurationExtensionCompatibilityMode",
+    "ConfigurationExtensionPurpose",
+    "NamePrefix",
     "ScriptVariant",
     "DefaultRunMode",
     "Handler",
@@ -201,6 +204,33 @@ def edt_scalars(node: ET.Element) -> dict[str, str]:
     return found
 
 
+# Свойства расширения лежат в его Configuration.xml / Configuration.mdo рядом с CompatibilityMode,
+# но это другие свойства: режим совместимости расширения не выводится из основной конфигурации.
+EXTENSION_PROPS = (
+    ("ConfigurationExtensionPurpose", "Назначение расширения"),
+    ("NamePrefix", "Префикс имён расширения"),
+    ("ConfigurationExtensionCompatibilityMode", "Режим совместимости расширения"),
+    ("InterfaceCompatibilityMode", "Режим совместимости интерфейса"),
+)
+
+
+def extension_lines(value_of) -> list[str]:
+    """Строки о расширении; пусто, если в выгрузке нет ни одного признака расширения.
+
+    value_of(имя_свойства) возвращает значение или "", имя в формате Configurator (PascalCase).
+    """
+    if not any(value_of(name) for name, _ in EXTENSION_PROPS[:3]):
+        return []
+    lines = ["Тип выгрузки: расширение конфигурации"]
+    lines += [f"{label} ({name}): {value_of(name) or '—'}" for name, label in EXTENSION_PROPS]
+    lines.append("Безопасный режим и защита от опасных действий: в выгрузке нет (свойства базы)")
+    return lines
+
+
+def edt_name(name: str) -> str:
+    return name[:1].lower() + name[1:]
+
+
 def edt_info(root: Path) -> str:
     tree = parse_xml(root / "Configuration" / "Configuration.mdo")
     scalars = edt_scalars(tree)
@@ -219,6 +249,7 @@ def edt_info(root: Path) -> str:
         f"Версия конфигурации: {scalars.get('version', '—')}",
         f"Поставщик: {scalars.get('vendor', '—')}",
         f"Режим совместимости: {scalars.get('compatibilityMode', '—')}",
+        *extension_lines(lambda name: scalars.get(edt_name(name), "")),
         f"Модальность: {scalars.get('modalityUseMode', '—')}",
         "Версия установленной платформы: в выгрузке нет",
         f"БСП: {bsp_version(root)}",
@@ -411,6 +442,7 @@ def config_info(root: Path) -> str:
         f"Версия конфигурации: {text(first(props, 'Version')) or '—'}",
         f"Поставщик: {text(first(props, 'Vendor')) or '—'}",
         f"Режим совместимости: {text(first(props, 'CompatibilityMode')) or '—'}",
+        *extension_lines(lambda name: text(first(props, name)) if props is not None else ""),
         f"Модальность: {text(first(props, 'ModalityUseMode')) or '—'}",
         "Версия установленной платформы: в выгрузке нет",
         f"БСП: {bsp_version(root)}",

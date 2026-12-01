@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MetaDataObject xmlns="http://v8.1c.ru/8.3/MDClasses" version="2.17">
+	<Configuration uuid="00000000-0000-0000-0000-0000000000ec">
+		<Properties>
+			<ObjectBelonging>Adopted</ObjectBelonging>
+			<Name>ДемоРасширение</Name>
+			<ConfigurationExtensionPurpose>Customization</ConfigurationExtensionPurpose>
+			<NamePrefix>Расш_</NamePrefix>
+			<ConfigurationExtensionCompatibilityMode>Version8_3_18</ConfigurationExtensionCompatibilityMode>
+			<CompatibilityMode>Version8_3_24</CompatibilityMode>
+			<InterfaceCompatibilityMode>Taxi</InterfaceCompatibilityMode>
+		</Properties>
+	</Configuration>
+</MetaDataObject>

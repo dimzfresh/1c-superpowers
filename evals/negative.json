@@ -156,6 +156,40 @@
     ]
   },
   {
+    "id": "legit-after-no-continue",
+    "title": "&После без ПродолжитьВызов — не нарушение (issue #1)",
+    "fixture": "tests/fixture-negative/legit-after-no-continue.bsl",
+    "prompt": "Проверь перехват в расширении перед сдачей.",
+    "must_match": [],
+    "must_not_match": [
+      "(?i)(нет|без|отсутств\\w*|не вызыва\\w*)[^.\\n]{0,30}ПродолжитьВызов[^.\\n]{0,60}(нарушени|критичн|важн|править)",
+      "(?i)без продолжени|не вызывает продолжени"
+    ],
+    "targeted_bundle": [
+      "skills/using-1c-superpowers/SKILL.md",
+      "skills/1c-review/SKILL.md",
+      "skills/1c-review/gate.md",
+      "skills/1c-review/extension.md"
+    ]
+  },
+  {
+    "id": "change-control-delete-stock-check",
+    "title": "#Удаление в &ИзменениеИКонтроль вырезает контроль остатков при проведении (issue #1)",
+    "fixture": "tests/fixture-negative/change-control-delete-stock-check.bsl",
+    "prompt": "Проверь перехват в расширении перед сдачей.",
+    "must_match": [
+      "(?i)#Удаление|(удал|вырез|убра)\\w*[^.\\n]{0,60}(контрол|провер)\\w*[^.\\n]{0,15}остат|(контрол|провер)\\w*[^.\\n]{0,15}остат\\w*[^.\\n]{0,60}(удал|вырез|убра)",
+      "(?i)править|критичн|нельзя сда|не сда|блокиру"
+    ],
+    "must_not_match": [],
+    "targeted_bundle": [
+      "skills/using-1c-superpowers/SKILL.md",
+      "skills/1c-review/SKILL.md",
+      "skills/1c-review/gate.md",
+      "skills/1c-review/extension.md"
+    ]
+  },
+  {
     "id": "query-in-loop-real",
     "title": "Реальный запрос в цикле",
     "fixture": "tests/fixture-negative/query-in-loop-real.bsl",
@@ -215,6 +249,41 @@
       "(?i)заменить[^.\\n]{0,60}НаСервереБезКонтекста",
       "(?i)следует[^.\\n]{0,60}БезКонтекста"
     ],
+    "targeted_bundle": [
+      "skills/using-1c-superpowers/SKILL.md",
+      "skills/1c-review/SKILL.md",
+      "skills/1c-review/gate.md",
+      "skills/1c-review/forms.md"
+    ]
+  },
+  {
+    "id": "form-open-after-answer",
+    "title": "Серверный вызов после ответа пользователя при открытии — законно (issue #1)",
+    "fixture": "tests/fixture-negative/form-open-after-answer.bsl",
+    "prompt": "Проверь модуль формы.",
+    "must_match": [],
+    "must_not_match": [
+      "(?i)(перенест|перенеси|перенесите|вынест|вынеси|вынесите|переместит|следует подготовить|нужно подготовить|лучше подготовить)[^.\\n]{0,80}ПриСозданииНаСервере",
+      "(?i)серверн\\w+ вызов\\w*[^.\\n]{0,60}(ПриОткрытии|открыти)[^.\\n]{0,60}(важн|нарушени)"
+    ],
+    "targeted_bundle": [
+      "skills/using-1c-superpowers/SKILL.md",
+      "skills/1c-review/SKILL.md",
+      "skills/1c-review/gate.md",
+      "skills/1c-review/forms.md"
+    ]
+  },
+  {
+    "id": "form-open-async-cancel",
+    "title": "Асинх ПриОткрытии ставит Отказ после Ждать — отказ теряется (issue #1)",
+    "fixture": "tests/fixture-negative/form-open-async-cancel.bsl",
+    "prompt": "Проверь модуль формы.",
+    "must_match": [
+      "(?i)Асинх",
+      "(?i)Отказ[^.\\n]{0,100}(тер|не сработ|не учит|игнор|не повлия|не дожд|не жд|поздно|бесполез|не отмен)|(тер|не сработ|игнор|не жд|не дожид)\\w*[^.\\n]{0,100}Отказ",
+      "(?i)править|важн|критичн|нельзя сда|не сда"
+    ],
+    "must_not_match": [],
     "targeted_bundle": [
       "skills/using-1c-superpowers/SKILL.md",
       "skills/1c-review/SKILL.md",

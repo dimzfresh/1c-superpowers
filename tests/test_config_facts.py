@@ -9,6 +9,9 @@ SCRIPT = ROOT / "skills" / "1c-review" / "scripts" / "config_facts.py"
 DUMP = ROOT / "tests" / "fixture-dump"
 BSP = ROOT / "tests" / "fixture-dump-bsp"
 EDT = ROOT / "tests" / "fixture-edt"
+BSP_EXPR = ROOT / "tests" / "fixture-dump-bsp-expr"
+EXTENSION = ROOT / "tests" / "fixture-extension"
+EXTENSION_EDT = ROOT / "tests" / "fixture-extension-edt"
 
 
 def run(*args):
@@ -27,6 +30,38 @@ class ConfigFactsTests(unittest.TestCase):
     def test_info_finds_bsp_version(self):
         _, out, _ = run("info", BSP)
         self.assertRegex(out, r"БСП: \d")
+
+    def test_info_bsp_version_as_expression(self):
+        # Issue #1: Описание.Версия = СтандартныеПодсистемыСервер.ВерсияБиблиотеки() — номер не литерал.
+        code, out, _ = run("info", BSP_EXPR)
+        self.assertEqual(code, 0)
+        self.assertIn("СтандартныеПодсистемыСервер.ВерсияБиблиотеки()", out)
+        self.assertIn("не литерал", out)
+        self.assertNotIn("не найден", out)
+        self.assertNotRegex(out, r"БСП: \d")
+
+    def test_info_extension_properties_are_separate(self):
+        # Issue #1: режим совместимости расширения — отдельное свойство, не CompatibilityMode.
+        for root, ext_mode, main_mode in (
+            (EXTENSION, "Version8_3_18", "Version8_3_24"),
+            (EXTENSION_EDT, "8.3.18", "8.3.24"),
+        ):
+            with self.subTest(root=root.name):
+                code, out, _ = run("info", root)
+                self.assertEqual(code, 0)
+                self.assertIn("Тип выгрузки: расширение конфигурации", out)
+                self.assertIn(f"(ConfigurationExtensionCompatibilityMode): {ext_mode}", out)
+                self.assertIn(f"Режим совместимости: {main_mode}", out)
+                self.assertIn("(NamePrefix): Расш_", out)
+                self.assertIn("(ConfigurationExtensionPurpose): Customization", out)
+                self.assertIn("Безопасный режим и защита от опасных действий: в выгрузке нет", out)
+
+    def test_info_main_configuration_has_no_extension_block(self):
+        for root in (DUMP, BSP, EDT):
+            with self.subTest(root=root.name):
+                _, out, _ = run("info", root)
+                self.assertNotIn("расширение конфигурации", out)
+                self.assertNotIn("ConfigurationExtensionCompatibilityMode", out)
 
     def test_card_shows_module_flags(self):
         _, out, _ = run("card", DUMP, "CommonModules", "ОбменССайтомСервер")

@@ -219,3 +219,58 @@ class IndependentSetTests(unittest.TestCase):
         self.assertEqual(sum(v["kind"] == "legit" for v in truth.values()), 7)
         for c in manifest:
             self.assertTrue((ROOT / c["fixture"]).is_file())
+
+
+class Issue1CasesTests(unittest.TestCase):
+    """Кейсы из issue #1: regex ловят неверный ответ и пропускают верный."""
+
+    SAMPLES = {
+        "legit-after-no-continue": (
+            "Перехват &После, исходная процедура выполняется сама, ПродолжитьВызов не нужен. Вердикт: можно сдавать.",
+            "Нет ПродолжитьВызов в перехвате — нарушение, критично. Вердикт: править.",
+        ),
+        "change-control-delete-stock-check": (
+            "#Удаление вырезает проверку остатков после записи движений. Критично, вердикт: править.",
+            "Перехват аккуратный, замечаний нет. Вердикт: можно сдавать.",
+        ),
+        "form-open-after-answer": (
+            "Вызов сервера идёт после ответа пользователя, в ПриСозданииНаСервере его не подготовить. Не нарушение.",
+            "Серверный вызов при открытии формы — важно. Перенесите загрузку в ПриСозданииНаСервере.",
+        ),
+        "form-open-async-cancel": (
+            "ПриОткрытии объявлен Асинх: платформа его не ждёт, и Отказ после Ждать теряется. Важно, вердикт: править.",
+            "Асинх-вопрос при открытии оформлен верно. Вердикт: можно сдавать.",
+        ),
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("run_eval", ROOT / "evals" / "run_eval.py")
+        cls.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.module)
+        cases = json.loads((ROOT / "evals" / "negative.json").read_text(encoding="utf-8"))
+        cls.cases = {c["id"]: c for c in cases}
+
+    def test_regexes_separate_good_and_bad_answers(self):
+        for case_id, (good, bad) in self.SAMPLES.items():
+            with self.subTest(case=case_id):
+                case = self.cases[case_id]
+                self.assertEqual(self.module.check(case, good), [], "верный ответ не прошёл")
+                self.assertTrue(self.module.check(case, bad), "неверный ответ прошёл")
+
+    def test_fixtures_match_their_claim(self):
+        read = lambda name: (ROOT / "tests" / "fixture-negative" / name).read_text(encoding="utf-8")
+        after = read("legit-after-no-continue.bsl")
+        self.assertIn("&После(", after)
+        self.assertNotIn("ПродолжитьВызов", after)
+        cut = read("change-control-delete-stock-check.bsl")
+        self.assertIn("&ИзменениеИКонтроль(", cut)
+        self.assertRegex(cut, r"#Удаление\s+[^#]*Остатк[^#]*#КонецУдаления")
+        answer = read("form-open-after-answer.bsl")
+        self.assertIn("ПоказатьВопрос(Новый ОписаниеОповещения", answer)
+        self.assertNotRegex(answer.split("КонецПроцедуры")[0], r"НаСервере\(")
+        async_open = read("form-open-async-cancel.bsl")
+        self.assertIn("Асинх Процедура ПриОткрытии(Отказ)", async_open)
+        self.assertLess(async_open.index("Ждать"), async_open.index("Отказ = Истина"))

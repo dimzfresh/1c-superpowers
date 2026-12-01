@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:Configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="00000000-0000-0000-0000-0000000000ed">
+  <name>ДемоРасширениеEDT</name>
+  <objectBelonging>Adopted</objectBelonging>
+  <configurationExtensionPurpose>Customization</configurationExtensionPurpose>
+  <namePrefix>Расш_</namePrefix>
+  <configurationExtensionCompatibilityMode>8.3.18</configurationExtensionCompatibilityMode>
+  <compatibilityMode>8.3.24</compatibilityMode>
+  <interfaceCompatibilityMode>Taxi</interfaceCompatibilityMode>
+</mdclass:Configuration>
