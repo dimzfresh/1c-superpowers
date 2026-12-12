@@ -30,7 +30,7 @@ class RosterTests(unittest.TestCase):
         self.assertEqual(meta["name"], "1c-superpowers")
         self.assertIn("AI супер скила для 1С разработки", meta["displayName"])
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertTrue(readme.startswith("AI супер скила для 1С разработки"))
+        self.assertEqual(readme.splitlines()[0], f"# {meta['name']}")
         install = (ROOT / "scripts" / "install.sh").read_text(encoding="utf-8")
         self.assertIn("/1c-superpowers", install)
         self.assertNotIn("/1c-review\"", install.replace("1c-review-plugin", ""))

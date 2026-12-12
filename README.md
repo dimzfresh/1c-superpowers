@@ -1,87 +1,34 @@
-AI супер скила для 1С разработки
+# 1c-superpowers
 
-[![Инфостарт](https://infostart.ru/bitrix/templates/sandbox_empty/assets/tpl/abo/img/logo.svg)](https://infostart.ru/1c/articles/2807107/)
+16 навыков для разработки и ревью на 1С в Claude Code, Cursor и Codex. Агент разбирает изменения в BSL, сверяет их с метаданными и указывает, какие проверки ещё нужны.
 
-Как я к этому пришёл, рассказал на Инфостарте: [Как я учил ИИ-помощника писать и проверять код 1С без ложных придирок](https://infostart.ru/1c/articles/2807107/).
-
-**Статус:** релиз 1.3.0, в `SKILL.md` нет заглушек.
-
-Это набор скиллов для агента, которым вы уже пользуетесь: Cursor, Claude Code, Codex или любого другого, который читает `SKILL.md`. Отдельного «1С-агента» нет. Набор не заменяет BSL LS и Sonar: он задаёт порядок работы, а инструменты и MCP подключаются уже внутри него.
-
-Главный принцип: **ложный запрет хуже пропущенной мелочи.** Поэтому у каждого правила есть исключения, а если фактов не хватает, агент пишет «не хватает факта» и не придумывает запрет.
-
-## Что внутри: 16 скиллов
-
-| Этап | Скиллы |
-|------|--------|
-| Роутинг | `using-1c-superpowers` |
-| Придумать, спланировать, сделать | `1c-brainstorming`, `1c-writing-plans`, `1c-executing-plans` |
-| Реализация и сбои | `1c-tdd`, `1c-systematic-debugging`, `1c-performance` |
-| Сдача | `1c-verification`, `1c-review`, `1c-receiving-review`, `1c-finish-branch` |
-| Домен 1С | `1c-extension`, `1c-update`, `1c-exchange` |
-| Сам набор | `1c-writing-skills`, `diagnosing-1c-superpowers` |
-
-Обычная цепочка такая: brainstorm → plan → execute (с tdd, extension, update или exchange по задаче) → debug, если что-то сломалось → verify → review → finish. Сводку и вердикт о сдаче пишет только `1c-review`.
-
-Правила ревью лежат карточками в `skills/1c-review/`: транзакции, обмен, расширения, формы и другие. Агент открывает карточку, только когда diff её касается, и судит только изменённые процедуры.
+[Навыки](skills/) · [Примеры задач](scenarios/) · [GitLab CI](ci/) · [Статья на Инфостарте](https://infostart.ru/1c/articles/2807107/)
 
 ## Установка
-
-Через [skills.sh](https://www.skills.sh/):
 
 ```sh
 npx skills add dimzfresh/1c-superpowers
 ```
 
-Или из клона репозитория:
+Из локального клона для Cursor запустите `sh scripts/install.sh`, для Claude Code — `claude --plugin-dir .`. При ручной установке сохраните весь каталог `skills/`.
+
+## Ревью
+
+> Проверь изменённые процедуры проведения. Покажи, где читаются остатки, какие регистры блокируются и как проверить перепроведение.
+
+Для [ревью фрагмента](skills/1c-review/) достаточно кода. Для доработки нужна [выгрузка или MCP с метаданными](skills/1c-review/facts.md). Скрипт читает выгрузки Конфигуратора и EDT без подключения к базе.
 
 ```sh
-sh scripts/install.sh
+python3 skills/1c-review/scripts/config_facts.py info ./export
 ```
 
-- **Cursor:** `install.sh` создаёт симлинк в `~/.cursor/plugins/local/1c-superpowers`.
-- **Claude Code:** `claude --plugin-dir <каталог плагина>`. Хук SessionStart сам подкладывает роутер в контекст.
-- **Другие агенты:** подключайте каталог `skills/` целиком, потому что скиллы ссылаются на соседние папки.
-
-**Для разработки нужна выгрузка конфигурации или MCP для 1С.** Ревью присланного фрагмента работает и без них, но тогда вердикт всегда «сдать с оговоркой». Откуда брать факты, описано в [facts.md](skills/1c-review/facts.md). Своего MCP в наборе нет.
-
-## Проверка
+## Проверка набора
 
 ```sh
 python3 -m unittest discover -s tests -v
+python3 scripts/context_budget.py
 ```
 
-Тесты проверяют формат карточек, фикстуры, eval-манифесты, хуки и `config_facts.py`. Сценарии «вход → выход» лежат в `scenarios/` и `evals/cases.json`.
+[Прогон 1.3.0](evals/transcripts_v130/RESULTS.md) — в восьми сценариях по три повтора обе группы прошли 24 из 24 проверок. [Другие замеры](evals/) · [Как добавить кейс](CONTRIBUTING.md)
 
-## Насколько это помогает: evals
-
-Я сравниваю ответы агента на одни и те же задачи со скиллами и без них. PASS и FAIL ставит скрипт по регулярным выражениям, а не модель сама себе.
-
-```sh
-EVAL_AGENT_CMD='claude -p' python3 evals/run_eval.py
-```
-
-Что получилось:
-
-- **29 кейсов × 3 повтора:** со скиллами 87/87, без них 79/87. Подробности: [RESULTS.md](evals/transcripts/RESULTS.md).
-- **Слабая модель (Haiku 4.5):** выигрыш заметнее. Подробности: [RESULTS.md](evals/transcripts_haiku/RESULTS.md).
-- **Слепая оценка независимым судьёй (Opus, 30 пар):** верных ответов 30/30 со скиллами и 29/30 без них. Ложных утверждений 0 со скиллами и 27 без них. Подробности: [RESULTS.md](evals/judge_results/RESULTS.md).
-- **С выгрузкой или MCP** вердикт определённый и верный, без них остаётся «не хватает факта». Подробности: [RESULTS.md](evals/transcripts_facts/RESULTS.md).
-
-- **1.3.0, 8 кейсов (новые из issue #1 и те, чьи карточки менялись), Sonnet:** 24/24 со скиллами и 24/24 без них. Правки ничего не сломали, но и выигрыша на этих кейсах нет. Подробности: [RESULTS.md](evals/transcripts_v130/RESULTS.md).
-
-Это сигнал, а не статистика. Сейчас в `evals/negative.json` 34 кейса.
-
-## Что ещё в комплекте
-
-- `config_facts.py` достаёт факты из выгрузки без MCP: режим совместимости, блокировки, версию БСП, свойства расширения, карточку объекта, поиск по коду. Понимает формат Конфигуратора и формат EDT.
-- `hooks/` содержит два хука. SessionStart подкладывает роутер. PreToolUse не даёт сделать force-push в защищённые ветки и загрузить конфигурацию в базу.
-- Для Claude Code есть агент `1c-reviewer` и команды `/1c-review`, `/1c-verify`, `/1c-facts`.
-- `ci/` содержит шаблон GitLab CI для проекта на 1С.
-- `scripts/context_budget.py` следит за бюджетом контекста: описания скиллов (≈900 токенов) загружаются всегда, тела и карточки по требованию.
-
-## Как помочь
-
-Нашли ложное замечание или пропущенный дефект? Откройте issue по шаблону. Я превращаю каждый такой случай в фикстуру и eval-кейс, и только потом правлю карточку. Цикл описан в [CONTRIBUTING.md](CONTRIBUTING.md).
-
-Спасибо [McSim](https://github.com/McSim) за разбор карточек на реальных расширениях ([#1](https://github.com/dimzfresh/1c-superpowers/issues/1), [#2](https://github.com/dimzfresh/1c-superpowers/pull/2)).
+Спасибо [McSim](https://github.com/McSim) за [разбор расширений](https://github.com/dimzfresh/1c-superpowers/issues/1) и [правки](https://github.com/dimzfresh/1c-superpowers/pull/2).
